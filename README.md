@@ -157,3 +157,9 @@ data/ runs/ exports/ models/ logs/      artifacts, not in git (.gitignore)
 * `compare_models --classes_file` also accepts `kind::class` feature files.
 * Series indexes resolve `.npy` files inside the series folder, so series folders can be moved.
 * `export_onnx --tags_only` records `backbone` and `tag_checkpoint` in `deploy_config.json` (extra keys; the app ignores them).
+
+## License
+MIT, see `LICENSE`. `mealaudio/third_party/efficientat` is vendored from
+[EfficientAT](https://github.com/fschmid56/EfficientAT) (MIT, see its `LICENSE`). Pretrained weights (EfficientAT, E-PANNs)
+and datasets (AudioSet, FSD50K, ESC-50, CHiME-6, DiPCo, NOTSOFAR-1, VoxCeleb) are not part of this repository and come
+with their own licenses and terms of use.
