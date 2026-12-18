@@ -1,0 +1,43 @@
+# Speaker-embedding branch on top of the frozen tag backbone (stage 1 + domain adaptation in one mixed run).
+seed: 0
+out_dir: runs/speaker_mn10
+
+model:
+  backbone: mn10_as          # MUST match the tag model's backbone (shared on device)
+  sr: 32000
+  n_mels: 128
+  taps: [4, 8]               # backbone feature maps (time stride 4 / 8) fed to the branch together with the log-mel
+  c: 256
+  tap_c: 96
+  emb: 192
+
+data:
+  crop_s: 3.0
+  noise_list: data/tags/noise_files.txt   # non-speech clips (cutlery, clatter ...) used as eating-scene noise
+
+sources:                      # drawn with these probabilities; each source has its own speaker-id range
+  - {type: voxceleb, list_csv: data/speaker/voxceleb1_dev.csv, weight: 0.5, babble_prob: 0.2}
+  - {type: session, sessions_csv: data/speaker/dipco/sessions.csv,    splits: [train], weight: 0.3, holdout_groups: []}
+  - {type: session, sessions_csv: data/speaker/notsofar/sessions.csv, splits: [dev], weight: 0.2, holdout_groups: []}
+  # holdout_groups: group ids (see sessions.csv) kept OUT of training for threshold tuning / validation
+
+augment:                      # applied to all sources
+  noise_prob: 0.6
+  snr_db: [0, 20]
+  rir_prob: 0.4
+  rt60: [0.2, 1.0]
+  eq_prob: 0.3
+  lowpass_prob: 0.0
+  bandlimit_16k_prob: 0.5     # data are 16 kHz upsampled; also see README caveat
+  gain_db: [-8, 6]
+
+train:
+  epochs: 30
+  samples_per_epoch: 25000
+  batch_size: 128
+  workers: 10
+  lr: 2.0e-3
+  weight_decay: 1.0e-4
+  margin: 0.2
+  scale: 30.0
+  margin_warmup_steps: 2000

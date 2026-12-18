@@ -1,0 +1,7 @@
+mean::Cutlery, silverware
+mean::Pour
+mean::Glass
+mean::Speech
+mean::Chink, clink
+mean::Door
+mean::Cupboard open or close

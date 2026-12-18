@@ -1,0 +1,38 @@
+# Binary overlapped-speech detector on the frozen backbone (same taps as the speaker branch).
+seed: 0
+out_dir: runs/overlap_mn10
+
+model:
+  backbone: mn10_as          # must match tag + speaker models
+  sr: 32000
+  n_mels: 128
+  taps: [4, 8, 16]
+  c: 64
+
+data:
+  sessions: [data/speaker/dipco/sessions.csv, data/speaker/notsofar/sessions.csv]
+  splits: [dev, train]       # whichever of these your sessions.csv files use for the training portions
+  holdout_groups: [dipco_S09 notsofar_dev_MTG_30918 notsofar_dev_MTG_30862 notsofar_dev_MTG_30890 notsofar_dev_MTG_30929 notsofar_dev_MTG_30928 notsofar_dev_MTG_30879]         # group ids kept out of training -> per-epoch validation (recommended: 10-20 %)
+  data_sr: 16000             # recordings are 16 kHz; resampled to 32 kHz on the GPU
+  crop_s: 3.2                # = inference window (win 3.2 s / hop 1.6 s keeps the 40 ms frame grid exact)
+  p_overlap_crop: 0.5        # share of crops centred on a known overlap region
+  noise_list: data/tags/noise_files.txt
+  val_max_s: 600             # validate on the first 10 min of each held-out session
+  dataset_weights: {dipco: 3.0}
+
+augment:                      # NO babble / extra speakers here: they would create unlabelled overlap
+  noise_prob: 0.6
+  snr_db: [0, 20]
+  rir_prob: 0.4
+  rt60: [0.2, 1.0]
+  eq_prob: 0.3
+  gain_db: [-8, 6]
+
+train:
+  epochs: 15
+  samples_per_epoch: 20000
+  batch_size: 64
+  workers: 8
+  lr: 1.0e-3
+  weight_decay: 1.0e-3
+  pos_weight: 2.0

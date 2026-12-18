@@ -1,0 +1,11 @@
+audio_path,label,start_s,end_s,group,subtype
+/data/recordings/household01/day1_dinner.wav,meal,,,household01_day1,dinner
+/data/recordings/household01/day1_dishwasher.wav,no_meal,,,household01_day1,dishwasher
+/data/recordings/household01/day2_long.wav,no_meal,0,600,household01_day2,cooking
+/data/recordings/household01/day2_long.wav,meal,600,2400,household01_day2,lunch
+/data/recordings/household01/day2_long.wav,no_meal,2400,3300,household01_day2,tidying
+/data/recordings/household02/evening.wav,meal,120,1980,household02_day1,dinner_with_tv
+/data/recordings/household02/evening.wav,no_meal,1980,3600,household02_day1,tv
+/data/public/chime6/S02_U03.CH1.wav,no_meal,40.6,2909.85,S02,kitchen_phase_heard_from_dining
+/data/public/chime6/S02_U03.CH1.wav,meal,2909.85,5189.76,S02,dining
+/data/public/notsofar/MTG_00001/ch0.wav,no_meal,,,meetings,conversation_no_eating

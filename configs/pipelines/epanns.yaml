@@ -1,0 +1,67 @@
+# End-to-end pipeline: E-PANNs (pruned PANNs Cnn14, ~24 M params, waveform input) as the tag model, for comparison with mn*.
+# Same eval protocol, labels and episode steps as configs/pipelines/mn10.yaml / mn20.yaml.
+#   python -m mealaudio run --config configs/pipelines/epanns.yaml all
+name: epanns
+classes: configs/classes/meal22.txt
+
+model:
+  kind: epanns
+  impl: builtin               # builtin (mealaudio/epanns/model.py) | repo (+ repo_dir, model_import)
+  ckpt: models/epanns.pt      # loads with no missing / unexpected keys into the builtin model
+  ckpt_key: model
+  repo_dir: null
+  model_import: null          # e.g. "models:Cnn14_pruned"
+  ctor: null                  # constructor kwargs overriding the PANNs defaults
+  head:                       # optional fine-tuned head on the frozen 2048-d embedding (train_tags step)
+    enabled: false            # false = zero-shot: the matching rows of the pretrained 527-class layer
+    out_dir: runs/epanns_head
+    epochs: 10
+    batch_size: 32
+    lr: 3.0e-4
+
+manifests:
+  dir: data/tags_v2
+
+export:
+  dir: exports/tags_epanns
+  win_s: 3.0
+  hop_s: 1.0
+  dynamic_batch: true         # faster offline evaluation / series; export a static graph (false) for the phone
+
+quantize:                     # static int8 (QDQ); calibration audio must look like deployment
+  enabled: true
+  calib_list: data/tags_v2/noise_files.txt
+  sessions: [data/speaker/dipco/sessions.csv]
+  n_calib: 200
+  method: minmax
+
+eval_tags:                    # same protocol for every tag model -> comparable mAP (mealaudio.export.eval_onnx)
+  manifest: data/tags_v2/eval.jsonl
+  precision: both             # fp32 and int8 side by side
+  hop_s: 1.5
+  calibrate_on: data/tags_v2/val.jsonl   # E-PANNs has no training-time thresholds: tune them on VAL (calibrate step)
+
+episode:
+  labels: labels/all_all_labels.csv   # audio_path,label,start_s,end_s,group,subtype
+  precision: fp32                     # which graph produces the series (must match what the app runs)
+  series_dir: data/episodes/series_epanns
+  workers: 4
+  train:                              # -> meal_model.json for the app (mealaudio.episode.train_episode)
+    out_dir: runs/pipeline/epanns/episode
+    k: 10
+    features_file: configs/episode/features_mealonly8.txt   # null = select features inside the CV folds
+    drop_single_class_groups: false
+    win_s: 180
+    stride_s: 60
+    folds: 5
+    C: 0.3
+    post_grid: compact                # compact (latest) | wide (earlier episode_v2 grid)
+    post_select: fe_cap               # fe_cap (latest: <= max_false_per_hour first) | bacc (earlier episode_v2 rule)
+    max_false_per_hour: 1.0
+  compare:                            # model-type comparison, leave-one-group-out (mealaudio.episode.compare_models)
+    out_dir: runs/pipeline/epanns/episode_cmp
+    classes_file: configs/episode/features_mean10.txt
+    models: logreg,gbt,rf,cnn1d
+    single_class_groups: train        # train | drop
+  level_baseline:                     # loudness-only baseline (independent of the tag model)
+    out_dir: runs/level_baseline

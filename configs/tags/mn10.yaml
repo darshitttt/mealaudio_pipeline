@@ -1,0 +1,47 @@
+# Tag head on the frozen EfficientAT mn10_as backbone (AudioSet-pretrained).
+# = the training config stored in runs/tags_mn10_v2.1/best.pt. When run through the pipeline, out_dir,
+# classes_file and data.manifest_dir are taken from the pipeline config (configs/pipelines/mn10.yaml).
+seed: 0
+out_dir: runs/tags_mn10_v2.1
+classes_file: configs/classes/meal22.txt   # your taxonomy; must contain Speech
+
+model:
+  backbone: mn10_as          # mn04_as / mn05_as / mn10_as / mn20_as ... (smaller = cheaper on the phone)
+  sr: 32000                  # EfficientAT was pretrained on 32 kHz audio -> keep it
+  n_mels: 128
+  hidden: 1280               # 1280 = exact warm start from the pretrained head. Try 256-512 for a lighter head.
+  dropout: 0.2
+  init_from_pretrained: true # initialise from the 527-class head rows of your taxonomy
+  mel_aug: false
+  freqm: 0
+  timem: 0
+
+data:
+  manifest_dir: data/tags_v2 # produced by the 'manifests' step
+  clip_s: 10.0
+  mix_prob: 0.3              # waveform mixup (label union) -> concurrent activities
+  balanced_sampler: true
+  sampler_power: 0.5
+  noise_list: null           # null -> <manifest_dir>/noise_files.txt
+  augment:
+    noise_prob: 0.5
+    snr_db: [3, 20]
+    rir_prob: 0.5
+    rt60: [0.2, 1.2]
+    eq_prob: 0.3
+    lowpass_prob: 0.1
+    gain_db: [-8, 6]
+
+train:
+  epochs: 10
+  batch_size: 64
+  workers: 8
+  lr: 3.0e-4
+  weight_decay: 1.0e-4
+  warmup_frac: 0.05
+  loss: bce                  # bce | focal
+  focal_gamma: 2.0
+  frame_loss_weight: 0.5     # only for files with event onset/offset times
+  grad_clip: 5.0
+  mix_lr_mult: 100           # lr multiplier of the per-class mean/max pooling mix parameter
+  # crop_choices_s: [2, 4, 10]   # random training crop lengths (default)

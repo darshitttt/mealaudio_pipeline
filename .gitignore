@@ -1,0 +1,17 @@
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+# artifacts (large, reproducible, or private): keep them out of the repository
+data/
+runs/
+exports/
+models/
+logs/
+*.onnx
+*.pt
+*.pth
+*.npy
+*.npz
+*.bin
+# episode labels point at private recordings: only the examples are versioned
+labels/*.csv

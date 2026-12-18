@@ -1,0 +1,63 @@
+# End-to-end pipeline: EfficientAT mn20_as tag model -> tags-only ONNX -> per-second series -> meal episode classifier.
+#   python -m mealaudio status --config configs/pipelines/mn20.yaml
+#   python -m mealaudio run    --config configs/pipelines/mn20.yaml all
+# All paths are relative to the project root.
+name: mn20
+classes: configs/classes/meal22.txt
+
+model:
+  kind: efficientat
+  train_config: configs/tags/mn20.yaml     # used by the train_tags step
+  checkpoint: runs/tags_mn20/best.pt
+
+manifests:                    # the 'manifests' step runs only if audioset_dir or meal_dir is set
+  dir: data/tags_v2
+  audioset_dir: null          # dir with balanced_train_segments_downloaded.csv, eval_segments_downloaded.csv, audio/
+  meal_dir: null              # dir with train_strong.tsv / eval_strong.tsv
+  meal_audio_root: null
+  fsd50k_dir: null
+  esc50_dir: null
+  fsd_neg_ratio: 1.0
+  extra_args: {}              # more prepare_manifests flags, e.g. {neg_ratio: 0.5, val_fraction: 0.05}
+
+export:
+  dir: exports/tags_mn20
+  win_s: 3.0
+  hop_s: 1.0
+
+quantize:                     # static int8 (QDQ); calibration audio must look like deployment
+  enabled: true
+  calib_list: data/tags_v2/noise_files.txt
+  sessions: [data/speaker/dipco/sessions.csv]
+  n_calib: 300
+  method: minmax
+
+eval_tags:                    # same protocol for every tag model -> comparable mAP (mealaudio.export.eval_onnx)
+  manifest: data/tags_v2/eval.jsonl
+  precision: both             # fp32 and int8 side by side
+  hop_s: 1.5
+
+episode:
+  labels: labels/all_all_labels.csv   # audio_path,label,start_s,end_s,group,subtype
+  precision: fp32                     # which graph produces the series (must match what the app runs)
+  series_dir: data/episodes/series_mn20
+  workers: 4
+  train:                              # -> meal_model.json for the app (mealaudio.episode.train_episode)
+    out_dir: runs/pipeline/mn20/episode
+    k: 10
+    features_file: configs/episode/features_mealonly8.txt   # null = select features inside the CV folds
+    drop_single_class_groups: false
+    win_s: 180
+    stride_s: 60
+    folds: 5
+    C: 0.3
+    post_grid: compact                # compact (latest) | wide (earlier episode_v2 grid)
+    post_select: fe_cap               # fe_cap (latest: <= max_false_per_hour first) | bacc (earlier episode_v2 rule)
+    max_false_per_hour: 1.0
+  compare:                            # model-type comparison, leave-one-group-out (mealaudio.episode.compare_models)
+    out_dir: runs/pipeline/mn20/episode_cmp
+    classes_file: configs/episode/features_mean10.txt
+    models: logreg,gbt,rf,cnn1d
+    single_class_groups: train        # train | drop
+  level_baseline:                     # loudness-only baseline (independent of the tag model)
+    out_dir: runs/level_baseline

@@ -1,0 +1,10 @@
+mean::Chewing, mastication
+mean::Cutlery, silverware
+mean::Chink, clink
+mean::Glass
+mean::Pour
+mean::Dishes, pots, and pans
+mean::Speech
+mean::Walk, footsteps
+mean::Door
+mean::Cupboard open or close

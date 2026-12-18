@@ -1,0 +1,22 @@
+/m/023pjk  | Cutlery, silverware | meal
+/m/04brg2  | Dishes, pots, and pans | meal
+/m/03cczk  | Chewing, mastication | meal
+/m/07prgkl | Pour | meal
+/m/039jq   | Glass | meal
+/m/02jz0l  | Water tap, faucet | meal
+/m/0dxrf   | Frying (food) | meal
+/m/09x0r   | Speech | context
+/m/04rlf   | Music | context
+/m/07c52   | Television | context
+/m/028v0c  | Silence | context
+/m/07qmpdm | Clatter | confuser
+/m/07q7njn | Chink, clink | confuser
+/m/02dgv   | Door | confuser
+/m/0642b4  | Cupboard open or close | confuser
+/m/07pbtc8 | Walk, footsteps | confuser
+/m/0316dw  | Typing | confuser
+/m/03v3yw  | Keys jangling | confuser
+/m/0lyf6   | Breathing | confuser
+/m/07qfr4h | Hubbub, speech noise, speech babble | confuser
+/m/07cx4   | Telephone | confuser
+/m/0bt9lr  | Dog | confuser

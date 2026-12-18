@@ -1,0 +1,14 @@
+# training / export (torch side)
+torch>=2.2
+torchaudio>=2.2
+numpy
+scipy
+scikit-learn>=1.2
+soundfile
+pyyaml
+pandas
+tqdm
+librosa   # only used as a fallback loader for mp3/m4a
+# exported-graph side (export, quantisation, evaluation, series, episode classifier)
+onnx
+onnxruntime
